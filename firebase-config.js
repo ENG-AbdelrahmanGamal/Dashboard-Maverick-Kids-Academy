@@ -1,5 +1,5 @@
 export const firebaseConfig = {
-  apiKey: "AIzaSyA5BOcPM0stzwLmOPbCiySGh3wCwVlFEFQ",
+  apiKey: "AIzaSyA5BOcPm0stzwLm0PbCiySGh3wCwVlFEFQ",
   authDomain: "maverick-academy-dashboard.firebaseapp.com",
   projectId: "maverick-academy-dashboard",
   storageBucket: "maverick-academy-dashboard.firebasestorage.app",
