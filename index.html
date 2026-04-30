@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maverick Academy Secure Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="watermark-logo"></div>
+
+  <!-- Auth Page -->
+  <section id="authPage" class="auth-page">
+    <div class="auth-card">
+      <img src="logo.png" alt="Maverick Logo" class="auth-logo" />
+      <h1>Maverick Kids Academy</h1>
+      <p>Secure dashboard login</p>
+
+      <div class="auth-tabs">
+        <button id="showLoginBtn" class="auth-tab active">Login</button>
+        <button id="showRegisterBtn" class="auth-tab">Register Tutor</button>
+      </div>
+
+      <form id="loginForm" class="auth-form active">
+        <label>Email
+          <input id="loginEmail" type="email" placeholder="email@example.com" required />
+        </label>
+
+        <label>Password
+          <input id="loginPassword" type="password" placeholder="Password" required />
+        </label>
+
+        <button type="submit" class="primary-btn">Login</button>
+      </form>
+
+      <form id="registerForm" class="auth-form">
+        <label>Full Name
+          <input id="registerName" type="text" placeholder="Tutor full name" required />
+        </label>
+
+        <label>Email
+          <input id="registerEmail" type="email" placeholder="tutor@example.com" required />
+        </label>
+
+        <label>Password
+          <input id="registerPassword" type="password" placeholder="At least 6 characters" required />
+        </label>
+
+        <label>Specialization
+          <select id="registerSpecialization">
+            <option value="All Specializations">All Specializations</option>
+            <option value="Coding block">Coding block</option>
+            <option value="MIT mobile">MIT mobile</option>
+            <option value="Coding text">Coding text</option>
+            <option value="Python">Python</option>
+            <option value="UI & UX">UI & UX</option>
+            <option value="Mobile Flutter">Mobile Flutter</option>
+            <option value="Game Development">Game Development</option>
+            <option value="Machine Learning">Machine Learning</option>
+          </select>
+        </label>
+
+        <button type="submit" class="primary-btn">Create Tutor Account</button>
+      </form>
+
+      <div id="authMessage" class="auth-message"></div>
+
+      <div class="auth-note">
+        Admin account is created once, then its role is changed to <b>admin</b> in Firestore.
+        Tutor accounts only see their assigned groups and can submit session reports.
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <div id="dashboardApp" class="app hidden">
+    <nav class="navbar">
+      <div class="brand">
+        <img src="logo.png" alt="Maverick Kids Academy Logo" class="logo" />
+        <div>
+          <strong>Maverick Kids Academy</strong>
+          <span id="userInfo">Secure Dashboard</span>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <button class="nav-btn admin-only active" data-page="roadmapPage">Roadmap</button>
+        <button class="nav-btn admin-only" data-page="groupsPage">Groups</button>
+        <button class="nav-btn" data-page="sessionsPage">Session Reports</button>
+        <button class="nav-btn admin-only" data-page="payrollPage">Payroll</button>
+        <button class="nav-btn admin-only" data-page="tutorsPage">Tutors</button>
+        <button class="nav-btn admin-only" data-page="usersPage">Users</button>
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+      </div>
+    </nav>
+
+    <div id="firebaseStatus" class="firebase-status">Connecting to Firebase...</div>
+
+    <main>
+      <!-- Roadmap Page - Admin Only -->
+      <section id="roadmapPage" class="page active admin-page">
+        <div class="page-header">
+          <div class="title-with-logo">
+            <img src="logo.png" alt="Maverick Logo" class="small-logo" />
+            <div>
+              <h1 class="page-title">Material Roadmap</h1>
+              <p class="hint">Track slides, projects, and resources for all Maverick courses.</p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="saveRoadmapBtn" class="save-btn">Save Roadmap</button>
+            <button id="resetRoadmapBtn" class="clear-btn">Reset Roadmap</button>
+          </div>
+        </div>
+
+        <div class="overview-card">
+          <div>
+            <h2>Overall Material Progress</h2>
+            <p id="overallText">0% completed</p>
+          </div>
+          <div class="progress large">
+            <div id="overallProgress" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="coursesContainer" class="courses-container"></div>
+      </section>
+
+      <!-- Groups Page - Admin Only -->
+      <section id="groupsPage" class="page admin-page">
+        <div class="page-header">
+          <div class="title-with-logo">
+            <img src="logo.png" alt="Maverick Logo" class="small-logo" />
+            <div>
+              <h1 class="page-title">Groups & Bookings</h1>
+              <p class="hint">Manage groups, students, subscription, payment, time, and assigned tutor.</p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="addGroupBtn" class="add-btn">Add Group</button>
+            <button id="exportGroupsBtn" class="excel-btn">Export Groups Excel</button>
+          </div>
+        </div>
+
+        <div class="filters-card">
+          <h2>Groups Filters</h2>
+          <div class="filters-grid">
+            <label>Course
+              <select id="filterGroupCourse" class="filter-input"><option value="">All Courses</option></select>
+            </label>
+            <label>Subscription
+              <select id="filterGroupSubscription" class="filter-input">
+                <option value="">All Subscriptions</option>
+                <option value="Free Session">Free Session</option>
+                <option value="3 Months">3 Months</option>
+                <option value="6 Months">6 Months</option>
+                <option value="1 Year">1 Year</option>
+              </select>
+            </label>
+            <label>Payment
+              <select id="filterGroupPayment" class="filter-input">
+                <option value="">All Payment</option>
+                <option value="Paid">Paid</option>
+                <option value="Not Paid">Not Paid</option>
+              </select>
+            </label>
+            <label>Tutor
+              <select id="filterGroupTutor" class="filter-input"><option value="">All Tutors</option></select>
+            </label>
+            <label>Search
+              <input id="filterGroupSearch" class="filter-input" type="text" placeholder="Group or student..." />
+            </label>
+            <button id="resetGroupFiltersBtn" class="clear-btn filter-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="summary-grid five">
+          <div class="summary-card"><span id="groupsTotal">0</span><small>Total Groups</small></div>
+          <div class="summary-card"><span id="groupsPrivate">0</span><small>Private</small></div>
+          <div class="summary-card"><span id="groupsPaid">0</span><small>Paid</small></div>
+          <div class="summary-card"><span id="groupsNotPaid">0</span><small>Not Paid</small></div>
+          <div class="summary-card"><span id="groupsStudents">0</span><small>Total Students</small></div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table wide">
+            <thead>
+              <tr>
+                <th>Group Name</th>
+                <th>Course</th>
+                <th>Day</th>
+                <th>Time</th>
+                <th>Duration</th>
+                <th>Subscription</th>
+                <th>Payment</th>
+                <th>Students Names</th>
+                <th>Private?</th>
+                <th>Tutor</th>
+                <th>Notes</th>
+                <th>Save</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="groupsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Session Reports Page - Admin + Tutor -->
+      <section id="sessionsPage" class="page">
+        <div class="page-header">
+          <div class="title-with-logo">
+            <img src="logo.png" alt="Maverick Logo" class="small-logo" />
+            <div>
+              <h1 class="page-title">Session Reports</h1>
+              <p class="hint" id="sessionHint">Record each session for payroll.</p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="addSessionBtn" class="add-btn">Add Session Report</button>
+            <button id="exportSessionsBtn" class="excel-btn admin-only">Export Sessions Excel</button>
+          </div>
+        </div>
+
+        <div class="filters-card admin-only">
+          <h2>Session Filters</h2>
+          <div class="filters-grid seven">
+            <label>From
+              <input id="filterSessionFrom" class="filter-input" type="date" />
+            </label>
+            <label>To
+              <input id="filterSessionTo" class="filter-input" type="date" />
+            </label>
+            <label>Course
+              <select id="filterSessionCourse" class="filter-input"><option value="">All Courses</option></select>
+            </label>
+            <label>Group
+              <select id="filterSessionGroup" class="filter-input"><option value="">All Groups</option></select>
+            </label>
+            <label>Tutor
+              <select id="filterSessionTutor" class="filter-input"><option value="">All Tutors</option></select>
+            </label>
+            <label>Task
+              <select id="filterSessionTask" class="filter-input">
+                <option value="">All Task Status</option>
+                <option value="All Done">All Done</option>
+                <option value="Some Done">Some Done</option>
+                <option value="Not Done">Not Done</option>
+              </select>
+            </label>
+            <button id="resetSessionFiltersBtn" class="clear-btn filter-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="summary-grid four admin-only">
+          <div class="summary-card"><span id="sessionCount">0</span><small>Sessions</small></div>
+          <div class="summary-card"><span id="sessionHours">0</span><small>Total Hours</small></div>
+          <div class="summary-card"><span id="sessionPay">0</span><small>Total Pay</small></div>
+          <div class="summary-card"><span id="sessionStudents">0</span><small>Students Records</small></div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table super-wide">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Session No.</th>
+                <th>Group</th>
+                <th>Course</th>
+                <th class="admin-only-cell">Tutor</th>
+                <th>Duration/H</th>
+                <th class="admin-only-cell">Rate</th>
+                <th class="admin-only-cell">Pay</th>
+                <th>Students Evaluation</th>
+                <th>Task Status</th>
+                <th>Session Notes</th>
+                <th>Save</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Payroll Page - Admin Only -->
+      <section id="payrollPage" class="page admin-page">
+        <div class="page-header">
+          <div class="title-with-logo">
+            <img src="logo.png" alt="Maverick Logo" class="small-logo" />
+            <div>
+              <h1 class="page-title">Payroll Summary</h1>
+              <p class="hint">Calculate tutor payment from saved session reports.</p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="exportPayrollBtn" class="excel-btn">Export Payroll Excel</button>
+          </div>
+        </div>
+
+        <div class="filters-card">
+          <h2>Payroll Filters</h2>
+          <div class="filters-grid">
+            <label>From
+              <input id="payrollFrom" class="filter-input" type="date" />
+            </label>
+            <label>To
+              <input id="payrollTo" class="filter-input" type="date" />
+            </label>
+            <label>Tutor
+              <select id="payrollTutor" class="filter-input"><option value="">All Tutors</option></select>
+            </label>
+            <button id="applyPayrollBtn" class="save-btn filter-reset">Apply</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tutor</th>
+                <th>Sessions Count</th>
+                <th>Total Hours</th>
+                <th>Total Pay</th>
+              </tr>
+            </thead>
+            <tbody id="payrollBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tutors Page - Admin Only -->
+      <section id="tutorsPage" class="page admin-page">
+        <div class="page-header">
+          <div class="title-with-logo">
+            <img src="logo.png" alt="Maverick Logo" class="small-logo" />
+            <div>
+              <h1 class="page-title">Tutors</h1>
+              <p class="hint">Add tutors, specialization, user email, and hourly rate.</p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="addTutorBtn" class="add-btn">Add Tutor</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tutor Name</th>
+                <th>Auth UID</th>
+                <th>Email</th>
+                <th>Specialization</th>
+                <th>Hourly Rate</th>
+                <th>Phone / Contact</th>
+                <th>Notes</th>
+                <th>Save</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="tutorsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Users Page - Admin Only -->
+      <section id="usersPage" class="page admin-page">
+        <div class="page-header">
+          <div class="title-with-logo">
+            <img src="logo.png" alt="Maverick Logo" class="small-logo" />
+            <div>
+              <h1 class="page-title">Users & Roles</h1>
+              <p class="hint">Manage registered users. Keep only trusted people as admin.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>UID</th>
+                <th>Role</th>
+                <th>Save Role</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
